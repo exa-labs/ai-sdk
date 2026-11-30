@@ -38,7 +38,9 @@ export function webSearch(config: ExaSearchConfig = {}) {
     inputSchema: z.object({
       query: z.string().min(1).max(500).describe("The web search query - be specific and clear about what you're looking for"),
     }),
-    execute: async ({ query }) => {
+    execute: async ({ query }, { abortSignal }) => {
+      abortSignal?.throwIfAborted();
+
       if (!apiKey) {
         throw new Error("EXA_API_KEY is required. Set it in environment variables or pass it in config.");
       }
@@ -132,6 +134,7 @@ export function webSearch(config: ExaSearchConfig = {}) {
             "User-Agent": `exa-vercel-ai-sdk ${__PKG_VERSION__}`,
           },
           body: JSON.stringify(requestBody),
+          signal: abortSignal,
         });
 
         if (!response.ok) {
